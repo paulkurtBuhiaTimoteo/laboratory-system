@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard | IT Lab Issue System</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #007bff;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+    }
+
+    .room-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .room-buttons button {
+      padding: 12px 25px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .room-buttons button:hover {
+      background: #0056b3;
+    }
+
+    .table-container {
+      width: 85%;
+      margin: auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+
+    .status {
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: white;
+    }
+
+    .status.Pending {
+      background: #dc3545;
+    }
+
+    .status.Resolved {
+      background: #28a745;
+    }
+
+    .resolve-btn {
+      padding: 6px 12px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .resolve-btn:hover {
+      background: #218838;
+    }
+
+    #noData {
+      text-align: center;
+      color: #777;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, Admin!</p>
+  </header>
+
+  <div class="room-buttons">
+    <button onclick="loadIssues('ML')">ML</button>
+    <button onclick="loadIssues('PL')">PL</button>
+    <button onclick="loadIssues('308')">Room 308</button>
+    <button onclick="loadIssues('ALL')">Show All</button>
+  </div>
+
+  <div class="table-container">
+    <h2 id="roomTitle">All Reported Issues</h2>
+    <table id="issuesTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Room</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Date Reported</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="issuesBody">
+        <tr><td colspan="7" id="noData">Loading issues...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadIssues(room) {
+      const tableBody = document.getElementById('issuesBody');
+      const roomTitle = document.getElementById('roomTitle');
+      tableBody.innerHTML = "<tr><td colspan='7' id='noData'>Loading...</td></tr>";
+
+      const url = room === 'ALL' ? '/api/issues' : `/api/issues?room=${room}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.length === 0) {
+        tableBody.innerHTML = "<tr><td colspan='7' id='noData'>No issues found.</td></tr>";
+        roomTitle.textContent = room === 'ALL' ? "All Reported Issues" : `Issues in ${room}`;
+        return;
+      }
+
+      roomTitle.textContent = room === 'ALL' ? "All Reported Issues" : `Issues in ${room}`;
+
+      tableBody.innerHTML = "";
+      data.forEach(issue => {
+        const statusClass = issue.status === 'Resolved' ? 'Resolved' : 'Pending';
+        const row = `
+          <tr>
+            <td>${issue.id}</td>
+            <td>${issue.room}</td>
+            <td>${issue.category}</td>
+            <td>${issue.description}</td>
+            <td><span class="status ${statusClass}">${issue.status}</span></td>
+            <td>${issue.date_reported}</td>
+            <td>
+              ${issue.status === 'Pending' ? 
+                `<button class='resolve-btn' onclick='resolveIssue(${issue.id})'>Mark Resolved</button>` 
+                : '—'}
+            </td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    async function resolveIssue(id) {
+      await fetch(`/api/resolve/${id}`, { method: 'POST' });
+      loadIssues('ALL');
+    }
+
+    // Load all issues on start
+    window.onload = () => loadIssues('ALL');
+  </script>
+</body>
+</html>

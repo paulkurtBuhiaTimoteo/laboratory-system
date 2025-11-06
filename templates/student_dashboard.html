@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard - Lab Issue System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #80deea);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .container {
+      max-width: 700px;
+      background: white;
+      padding: 30px;
+      margin: 50px auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 10px;
+    }
+
+    p {
+      text-align: center;
+      color: #555;
+    }
+
+    form {
+      margin-top: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #00796b;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      box-sizing: border-box;
+      transition: border 0.2s;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: #00796b;
+      outline: none;
+    }
+
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #00796b;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #004d40;
+    }
+
+    .logout-btn {
+      display: inline-block;
+      margin-top: 20px;
+      background-color: #f44336;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .logout-btn:hover {
+      background-color: #c62828;
+    }
+
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Student Dashboard</h2>
+    <p>Report any issue found in the computer lab below 👇</p>
+
+    <form id="issueForm">
+      <label for="room">Select Room:</label>
+      <select id="room" name="room" required>
+        <option value="">-- Select Room --</option>
+        <option value="ML">ML</option>
+        <option value="PL">PL</option>
+        <option value="308">308</option>
+      </select>
+
+      <label for="pc_number">PC Number:</label>
+      <input type="text" id="pc_number" name="pc_number" placeholder="e.g., PC-12" required>
+
+      <label for="description">Issue Description:</label>
+      <textarea id="description" name="description" placeholder="Describe the issue..." required></textarea>
+
+      <button type="submit">Submit Issue</button>
+    </form>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+  </div>
+
+  <script>
+    document.getElementById("issueForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+
+      const response = await fetch("/report_issue", {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert("Report submitted successfully!");
+        this.reset();
+      } else {
+        alert("Failed to submit report. Please try again.");
+      }
+    });
+  </script>
+</body>
+</html>

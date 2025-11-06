@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Room {{ room_name }} Issues</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #80deea);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      background: white;
+      padding: 30px;
+      margin: 50px auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; color: #00796b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th { background-color: #00796b; color: white; }
+    .btn {
+      display: inline-block;
+      background-color: #00796b;
+      color: white;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .btn:hover { background-color: #004d40; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Issues in {{ room_name }}</h2>
+
+    {% if issues %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Fixed Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>{{ issue.id }}</td>
+            <td>{{ issue.description }}</td>
+            <td>{{ issue.status }}</td>
+            <td>{{ issue.fixed_date or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No issues reported for this room yet.</p>
+    {% endif %}
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn">⬅ Back to Dashboard</a>
+  </div>
+</body>
+</html>

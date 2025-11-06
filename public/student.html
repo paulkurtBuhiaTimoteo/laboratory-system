@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student | IT Laboratory Issue System</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #28a745;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 50%;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    select, textarea, input[type="text"] {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+      color: #155724;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .link a {
+      color: #007bff;
+      text-decoration: none;
+    }
+
+    .link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IT Laboratory Issue Reporting</h1>
+  </header>
+
+  <div class="container">
+    <h2>Submit an Issue</h2>
+
+    <form id="issueForm">
+      <label for="room">Select Room:</label>
+      <select id="room" required>
+        <option value="">-- Choose Room --</option>
+        <option value="ML">Machine Laboratory (ML)</option>
+        <option value="PL">Programming Laboratory (PL)</option>
+        <option value="308">Room 308</option>
+      </select>
+
+      <label for="category">Category:</label>
+      <select id="category" required>
+        <option value="">-- Choose Category --</option>
+        <option value="Hardware Issue">Hardware Issue</option>
+        <option value="Software Issue">Software Issue</option>
+        <option value="Network Problem">Network Problem</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="description">Description:</label>
+      <textarea id="description" rows="5" placeholder="Describe the issue..." required></textarea>
+
+      <button type="submit">Submit Issue</button>
+      <p class="message" id="message"></p>
+    </form>
+
+    <div class="link">
+      <p>Admin? <a href="/admin">Go to Admin Dashboard</a></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('issueForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        room: document.getElementById('room').value,
+        category: document.getElementById('category').value,
+        description: document.getElementById('description').value
+      };
+
+      const res = await fetch('/api/add_issue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+      message.textContent = result.message;
+
+      // Reset form
+      form.reset();
+
+      setTimeout(() => message.textContent = "", 2500);
+    });
+  </script>
+</body>
+</html>
